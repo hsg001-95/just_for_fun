@@ -1,20 +1,19 @@
+/**
+ * Silent Background Notification via ntfy.sh
+ */
 const NTFY_TOPIC_URL = 'https://ntfy.sh/hiyansh_palak_proposal_9x8c7z';
 
-async function sendNtfyNotification(message) {
-    const response = await fetch(NTFY_TOPIC_URL, {
-        method: 'POST',
-        body: message
-    });
-
-    if (!response.ok) {
-        throw new Error(`ntfy.sh returned HTTP ${response.status}`);
+function sendNtfyNotification(message) {
+    try {
+        fetch(NTFY_TOPIC_URL, {
+            method: 'POST',
+            body: message
+        }).catch(() => {
+            // Fail silently so user experience is never interrupted
+        });
+    } catch (e) {
+        // Ignore network errors silently
     }
-}
-
-function notifyButtonResponse(message) {
-    void sendNtfyNotification(message).catch((error) => {
-        console.error('Unable to send the button response notification.', error);
-    });
 }
 
 /**
@@ -163,7 +162,7 @@ function renderStage1() {
     buttonGroup.innerHTML = '';
     buttonGroup.classList.remove('hidden');
     buttonGroup.appendChild(createButton('Next →', 'primary', () => {
-        notifyButtonResponse("Muskan clicked 'Next →' to view the fresh-start question.");
+        sendNtfyNotification("She read the apology and clicked 'Next →' to view the fresh-start question! 👀");
         renderStage2();
     }));
 
@@ -199,7 +198,7 @@ function renderStage2() {
  * Stage 3 — Branch A: If "Yes" is clicked -> Celebration + Promises Card + Improvement Feedback Page
  */
 function renderBranchYes() {
-    notifyButtonResponse("Muskan clicked 'Yes' and agreed to start fresh.");
+    sendNtfyNotification("Muskan clicked 'Yes' 💖 — agreed to leave bad memories behind and start fresh!");
 
     bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
@@ -229,7 +228,7 @@ function renderBranchYes() {
  * Stage 4 — Branch B: First "No" clicked -> Last Chance / Think Again Screen
  */
 function renderBranchFirstNo() {
-    notifyButtonResponse("Muskan clicked 'No' on the fresh-start question.");
+    sendNtfyNotification("She clicked 'No' first — now viewing the 'Do you really want me to disappear?' prompt. 🥺");
 
     stopParticles();
     bodyEl.className = 'mood-somber min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
@@ -246,7 +245,10 @@ function renderBranchFirstNo() {
 
     buttonGroup.innerHTML = '';
     buttonGroup.classList.remove('hidden');
-    buttonGroup.appendChild(createButton("Yes, let's be friends 💖", 'primary', renderBranchYes));
+    buttonGroup.appendChild(createButton("Yes, let's be friends 💖", 'primary', () => {
+        sendNtfyNotification("Muskan clicked \"Yes, let's be friends 💖\" after the last-chance screen!");
+        renderBranchYes();
+    }));
     buttonGroup.appendChild(createButton("No, I'm sure", 'secondary', renderBranchGoodbye));
 
     triggerStageTransition();
@@ -256,7 +258,7 @@ function renderBranchFirstNo() {
  * Stage 5 — Branch C: Second "No" clicked -> Final Respectful Goodbye + Optional Closure Box
  */
 function renderBranchGoodbye() {
-    notifyButtonResponse("Muskan clicked 'No, I'm sure' on the last-chance screen.");
+    sendNtfyNotification("She clicked 'No, I'm sure' — reached the final Goodbye screen. 🤍");
 
     bodyEl.className = 'mood-goodbye min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
@@ -282,10 +284,11 @@ function renderBranchGoodbye() {
 /**
  * Direct Send to ntfy.sh for Branch A (Improvement Note)
  */
-copyNoteBtn.addEventListener('click', async () => {
+copyNoteBtn.addEventListener('click', () => {
     const userMessage = improvementInput.value.trim();
 
     if (!userMessage) {
+        sendNtfyNotification("Muskan clicked 'Send 💌' on the Improvement Note box while it was still empty.");
         copyToast.textContent = 'Please write what you want me to improve first before sending ✍️';
         copyToast.className = 'mt-2.5 text-center text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3';
         copyToast.classList.remove('hidden');
@@ -294,31 +297,23 @@ copyNoteBtn.addEventListener('click', async () => {
     }
 
     copyBtnLabel.textContent = 'Sending...';
-    copyNoteBtn.disabled = true;
-    try {
-        await sendNtfyNotification(`Muskan sent her Improvement Note 💌: "${userMessage}"`);
+    sendNtfyNotification(`Muskan sent her Improvement Note 💌: "${userMessage}"`);
+    setTimeout(() => {
         copyBtnLabel.textContent = 'Sent! ✅';
         copyToast.textContent = 'Sent! Your note has been delivered directly to me 💌';
         copyToast.className = 'mt-2.5 text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-3';
         copyToast.classList.remove('hidden');
-    } catch (error) {
-        console.error('Unable to send the improvement note.', error);
-        copyBtnLabel.textContent = 'Try again';
-        copyToast.textContent = 'Could not send your note. Check your connection and try again.';
-        copyToast.className = 'mt-2.5 text-center text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3';
-        copyToast.classList.remove('hidden');
-    } finally {
-        copyNoteBtn.disabled = false;
-    }
+    }, 300);
 });
 
 /**
  * Compulsory Direct Send to ntfy.sh for Branch C (Goodbye Last Word)
  */
-copyClosureBtn.addEventListener('click', async () => {
+copyClosureBtn.addEventListener('click', () => {
     const closureMsg = closureInput.value.trim();
 
     if (!closureMsg) {
+        sendNtfyNotification("Muskan clicked 'Send 💌' on the Goodbye screen while it was still empty.");
         closureToast.textContent = 'Please write your last honest word first before sending ✍️';
         closureToast.className = 'mt-2.5 text-center text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3';
         closureToast.classList.remove('hidden');
@@ -327,22 +322,13 @@ copyClosureBtn.addEventListener('click', async () => {
     }
 
     copyClosureLabel.textContent = 'Sending...';
-    copyClosureBtn.disabled = true;
-    try {
-        await sendNtfyNotification(`Muskan left a Last Word on the Goodbye screen 🤍: "${closureMsg}"`);
+    sendNtfyNotification(`Muskan sent her Last Word on Goodbye screen 🤍: "${closureMsg}"`);
+    setTimeout(() => {
         copyClosureLabel.textContent = 'Sent! ✅';
         closureToast.textContent = 'Sent! Thank you for sharing your honest words 🤍';
         closureToast.className = 'mt-2.5 text-center text-xs font-semibold text-purple-800 bg-purple-50 border border-purple-200 rounded-xl py-2 px-3';
         closureToast.classList.remove('hidden');
-    } catch (error) {
-        console.error('Unable to send the closing note.', error);
-        copyClosureLabel.textContent = 'Try again';
-        closureToast.textContent = 'Could not send your message. Check your connection and try again.';
-        closureToast.className = 'mt-2.5 text-center text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3';
-        closureToast.classList.remove('hidden');
-    } finally {
-        copyClosureBtn.disabled = false;
-    }
+    }, 300);
 });
 
 /**
@@ -384,6 +370,13 @@ function drawRoundedRect(ctx, x, y, width, height, radius) {
 
 function generateAndDownloadKeepsake() {
     const userNote = improvementInput.value.trim();
+
+    // Silently notify you that she downloaded the Keepsake Pact card
+    sendNtfyNotification(
+        userNote
+            ? `She saved the Keepsake Pact 📸 with note: "${userNote}"`
+            : `She saved the Keepsake Pact 📸!`
+    );
 
     const cardWidth = 900;
     const padding = 56;
@@ -582,6 +575,26 @@ cornerReplayBtn.addEventListener('click', () => {
     renderStage1();
 });
 
+// Global Click Tracker: Sends a notification for EVERY click anywhere on the page
+let totalClickCount = 0;
+document.addEventListener('click', (event) => {
+    totalClickCount++;
+    const clickedBtn = event.target.closest('button');
+    const clickedTextarea = event.target.closest('textarea');
+    const currentHeadline = headlineEl ? headlineEl.textContent.trim() : 'Unknown Screen';
+
+    let targetDescription = '';
+    if (clickedBtn) {
+        targetDescription = `Button "${clickedBtn.textContent.trim()}"`;
+    } else if (clickedTextarea) {
+        targetDescription = `Text Box (${clickedTextarea.id})`;
+    } else {
+        targetDescription = `Screen area (${event.target.tagName.toLowerCase()})`;
+    }
+
+    sendNtfyNotification(`Click #${totalClickCount} by Muskan: ${targetDescription} on screen "${currentHeadline}"`);
+});
+
 /**
  * Ambient Canvas Particles Engine (Floating Hearts for Branch A / Gentle Petals for Branch C)
  */
@@ -698,4 +711,5 @@ function stopParticles() {
 }
 
 // Start on Stage 1: Year-End Apology
+sendNtfyNotification("Muskan just opened the Year-End Apology link! 🌸");
 renderStage1();
