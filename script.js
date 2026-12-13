@@ -81,7 +81,6 @@ function setStageMedia(stageKey) {
 
 // DOM References
 const bodyEl = document.body;
-const stepBadge = document.getElementById('step-badge');
 const catWrapper = document.getElementById('cat-svg-wrapper');
 const stageContent = document.getElementById('stage-content');
 const headlineEl = document.getElementById('headline');
@@ -145,9 +144,6 @@ function renderStage1() {
     stopParticles();
     bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
-    stepBadge.classList.remove('hidden');
-    stepBadge.textContent = 'Step 1 of 2 • A Heartfelt Apology';
-
     setStageMedia('apology');
     headlineEl.textContent = 'Before this year ends... 🥺';
     subtextEl.textContent = 'I want to make an apology for all my mistakes and wrong actions. As 2026 comes to a close, I\'m truly sorry for every misunderstanding and moment I hurt you—no excuses, just an honest sorry from the heart.';
@@ -174,9 +170,6 @@ function renderStage2() {
     stopParticles();
     bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
-    stepBadge.classList.remove('hidden');
-    stepBadge.textContent = 'Step 2 of 2 • A New Beginning';
-
     setStageMedia('freshStart');
     headlineEl.textContent = 'Can we leave all the bad memories behind and start our friendship again in a fresh and better way? ✨';
     subtextEl.textContent = 'As friends like we used to be—built on trust, laughter, and zero grudges.';
@@ -201,7 +194,6 @@ function renderStage2() {
 function renderBranchYes() {
     bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
-    stepBadge.classList.add('hidden');
     setStageMedia('hugging');
     headlineEl.textContent = 'Thank you for giving us a fresh start! 💖';
     subtextEl.textContent = 'Here is what I promise to uphold going forward—and below, tell me honestly what you want me to improve.';
@@ -231,7 +223,6 @@ function renderBranchFirstNo() {
     stopParticles();
     bodyEl.className = 'mood-somber min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
-    stepBadge.classList.add('hidden');
     setStageMedia('sadHeartbreak');
     headlineEl.textContent = 'Do you really want me to disappear from your life? 😢';
     subtextEl.textContent = 'Please think one last time before deciding... I truly value our bond and don\'t want to lose a good friend like you.';
@@ -256,7 +247,6 @@ function renderBranchFirstNo() {
 function renderBranchGoodbye() {
     bodyEl.className = 'mood-goodbye min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
-    stepBadge.classList.add('hidden');
     setStageMedia('goodbyeWave');
     headlineEl.textContent = 'Have a happy life ahead 🌸';
     subtextEl.textContent = 'I respect your decision completely. I will quietly disappear from your life now—wishing you nothing but peace and happiness always. 🤍';
