@@ -24,6 +24,7 @@ function sendNtfyNotification(message) {
 const STAGE_GIFS = {
     apology: 'sorry-im-sorry.gif',
     freshStart: '3.gif',
+    herPromises: '2.gif',
     sadHeartbreak: 'sadhamstergirl.gif',
     goodbyeWave: 'cats-catz.gif',
     hugging: '5.gif'
@@ -47,6 +48,11 @@ const FALLBACK_SVGS = {
         <svg viewBox="0 0 220 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <path class="animate-heart" d="M110 46 C110 38, 98 38, 98 46 C98 55, 110 63, 110 63 C110 63, 122 55, 122 46 C122 38, 110 38, 110 46 Z" fill="#ff5c77"/>
             <text x="110" y="120" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="16" fill="#8c6d70">FRESH START? ✨</text>
+        </svg>
+    `,
+    herPromises: `
+        <svg viewBox="0 0 220 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <text x="110" y="115" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#d64560">PROMISES FROM YOU 🤝💖</text>
         </svg>
     `,
     hugging: `
@@ -91,6 +97,7 @@ const stageContent = document.getElementById('stage-content');
 const headlineEl = document.getElementById('headline');
 const subtextEl = document.getElementById('subtext');
 const promisesCard = document.getElementById('promises-card');
+const herPromisesCard = document.getElementById('her-promises-card');
 const improvementBox = document.getElementById('improvement-box');
 const improvementInput = document.getElementById('improvement-input');
 const keepsakeBtn = document.getElementById('keepsake-btn');
@@ -150,10 +157,11 @@ function renderStage1() {
     bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
     setStageMedia('apology');
-    headlineEl.textContent = 'Before this year ends... 🥺';
+    headlineEl.textContent = 'My dear bandri, before this year ends... 🥺';
     subtextEl.textContent = 'I want to make an apology for all my mistakes and wrong actions. As 2026 comes to a close, I\'m truly sorry for every misunderstanding and moment I hurt you—no excuses, just an honest sorry from the heart.';
 
     promisesCard.classList.add('hidden');
+    herPromisesCard.classList.add('hidden');
     improvementBox.classList.add('hidden');
     closureBox.classList.add('hidden');
     replayBtn.classList.add('hidden');
@@ -181,6 +189,7 @@ function renderStage2() {
     subtextEl.textContent = 'As friends like we used to be—built on trust, laughter, and zero grudges.';
 
     promisesCard.classList.add('hidden');
+    herPromisesCard.classList.add('hidden');
     improvementBox.classList.add('hidden');
     closureBox.classList.add('hidden');
     replayBtn.classList.add('hidden');
@@ -208,6 +217,7 @@ function renderBranchYes() {
 
     // Show Friendship Promises Card & Interactive Improvement Box
     promisesCard.classList.remove('hidden');
+    herPromisesCard.classList.add('hidden');
     improvementBox.classList.remove('hidden');
     closureBox.classList.add('hidden');
     copyToast.classList.add('hidden');
@@ -238,6 +248,7 @@ function renderBranchFirstNo() {
     subtextEl.textContent = 'Please think one last time before deciding... I truly value our bond and don\'t want to lose a good friend like you.';
 
     promisesCard.classList.add('hidden');
+    herPromisesCard.classList.add('hidden');
     improvementBox.classList.add('hidden');
     closureBox.classList.add('hidden');
     replayBtn.classList.add('hidden');
@@ -267,6 +278,7 @@ function renderBranchGoodbye() {
     subtextEl.textContent = 'I respect your decision completely. I will quietly disappear from your life now—wishing you nothing but peace and happiness always. 🤍';
 
     promisesCard.classList.add('hidden');
+    herPromisesCard.classList.add('hidden');
     improvementBox.classList.add('hidden');
     closureBox.classList.remove('hidden');
     closureToast.classList.add('hidden');
@@ -282,7 +294,68 @@ function renderBranchGoodbye() {
 }
 
 /**
- * Direct Send to ntfy.sh for Branch A (Improvement Note)
+ * Stage 6: "Some promises I want from you" Screen (2.gif + Agree / Disagree)
+ */
+function renderHerPromisesScreen() {
+    stopParticles();
+    bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
+
+    setStageMedia('herPromises');
+    headlineEl.textContent = 'Some promises I want from you 🤝💖';
+    subtextEl.textContent = 'For our fresh start to stay strong and genuine, here are three small things I hope for from you:';
+
+    promisesCard.classList.add('hidden');
+    improvementBox.classList.add('hidden');
+    closureBox.classList.add('hidden');
+    herPromisesCard.classList.remove('hidden');
+    replayBtn.classList.add('hidden');
+    cornerReplayBtn.classList.add('hidden');
+
+    buttonGroup.innerHTML = '';
+    buttonGroup.classList.remove('hidden');
+    buttonGroup.appendChild(createButton('Agree 🤝', 'primary', () => {
+        sendNtfyNotification("Muskan clicked 'Agree 🤝' on your 3 promises! 🎉💖");
+        renderThankYouScreen('agree');
+    }));
+    buttonGroup.appendChild(createButton('Disagree', 'secondary', () => {
+        sendNtfyNotification("Muskan clicked 'Disagree' on the promises screen. 🥺");
+        renderThankYouScreen('disagree');
+    }));
+
+    triggerStageTransition();
+}
+
+/**
+ * Stage 7: Final Thank You Screen
+ */
+function renderThankYouScreen(choice) {
+    bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
+
+    setStageMedia('hugging');
+    if (choice === 'agree') {
+        headlineEl.textContent = 'Thank you so much, bandrii 🐵! 💖🥂';
+        subtextEl.textContent = 'Thank you for trusting us again and agreeing to this fresh start. Here’s to honest talks, good memories, and a stronger friendship ahead! ✨';
+    } else {
+        headlineEl.textContent = 'Thank you for being honest with me 🤍';
+        subtextEl.textContent = 'No pressure at all—I’m just grateful you took the time to read everything and give us a fresh start. Let’s take things one day at a time! 🌸';
+    }
+
+    promisesCard.classList.add('hidden');
+    herPromisesCard.classList.add('hidden');
+    improvementBox.classList.add('hidden');
+    closureBox.classList.add('hidden');
+
+    buttonGroup.innerHTML = '';
+    buttonGroup.classList.add('hidden');
+    replayBtn.classList.remove('hidden');
+    cornerReplayBtn.classList.add('hidden');
+
+    triggerStageTransition();
+    startParticles('hearts');
+}
+
+/**
+ * Direct Send to ntfy.sh for Branch A (Improvement Note) -> Advances to Her Promises Screen
  */
 copyNoteBtn.addEventListener('click', () => {
     const userMessage = improvementInput.value.trim();
@@ -300,9 +373,13 @@ copyNoteBtn.addEventListener('click', () => {
     sendNtfyNotification(`Muskan sent her Improvement Note 💌: "${userMessage}"`);
     setTimeout(() => {
         copyBtnLabel.textContent = 'Sent! ✅';
-        copyToast.textContent = 'Sent! Your note has been delivered directly to me 💌';
+        copyToast.textContent = 'Sent! Moving to the next step... 💌';
         copyToast.className = 'mt-2.5 text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-3';
         copyToast.classList.remove('hidden');
+
+        setTimeout(() => {
+            renderHerPromisesScreen();
+        }, 700);
     }, 300);
 });
 
