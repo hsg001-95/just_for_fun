@@ -11,6 +11,12 @@ async function sendNtfyNotification(message) {
     }
 }
 
+function notifyButtonResponse(message) {
+    void sendNtfyNotification(message).catch((error) => {
+        console.error('Unable to send the button response notification.', error);
+    });
+}
+
 /**
  * Local GIF Mappings with Automatic Inline SVG Fallback
  * Renders your local GIF files when hosted in your folder, and falls back
@@ -101,53 +107,6 @@ const closureToast = document.getElementById('closure-toast');
 const buttonGroup = document.getElementById('button-group');
 const replayBtn = document.getElementById('replay-btn');
 const cornerReplayBtn = document.getElementById('corner-replay-btn');
-const clickTrackingPanel = document.getElementById('click-tracking-panel');
-const clickTrackingStatus = document.getElementById('click-tracking-status');
-const clickTrackingToggle = document.getElementById('click-tracking-toggle');
-
-let clickTrackingEnabled = false;
-
-clickTrackingToggle.addEventListener('click', () => {
-    clickTrackingEnabled = !clickTrackingEnabled;
-    clickTrackingToggle.setAttribute('aria-pressed', String(clickTrackingEnabled));
-    clickTrackingToggle.textContent = clickTrackingEnabled
-        ? 'Disable click tracking'
-        : 'Enable click tracking';
-    clickTrackingStatus.textContent = clickTrackingEnabled
-        ? 'Click tracking is on for this visit'
-        : 'Click tracking is off';
-});
-
-document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!clickTrackingEnabled || !(target instanceof Element) || clickTrackingPanel.contains(target)) {
-        return;
-    }
-
-    const clickedButton = target.closest('button');
-    const clickedTextarea = target.closest('textarea');
-    const currentHeadline = headlineEl.textContent.trim().slice(0, 120);
-    const targetDescription = clickedButton
-        ? `Button "${clickedButton.textContent.trim().slice(0, 80)}"`
-        : clickedTextarea
-            ? `Text Box (${clickedTextarea.id})`
-            : `Screen area (${target.tagName.toLowerCase()})`;
-
-    clickTrackingStatus.textContent = 'Sending click information...';
-    void sendNtfyNotification(
-        `Click by Muskan: ${targetDescription} on screen "${currentHeadline}"`
-    ).then(() => {
-        if (clickTrackingEnabled) {
-            clickTrackingStatus.textContent = 'Click tracking is on for this visit';
-        }
-    }).catch((error) => {
-        console.error('Unable to send the click-tracking event.', error);
-        clickTrackingEnabled = false;
-        clickTrackingToggle.setAttribute('aria-pressed', 'false');
-        clickTrackingToggle.textContent = 'Enable click tracking';
-        clickTrackingStatus.textContent = 'Click tracking is off. The last event could not be sent.';
-    });
-}, true);
 
 const FRIENDSHIP_PROMISES = [
     "Talk things out directly instead of assuming or overthinking.",
@@ -204,6 +163,7 @@ function renderStage1() {
     buttonGroup.innerHTML = '';
     buttonGroup.classList.remove('hidden');
     buttonGroup.appendChild(createButton('Next →', 'primary', () => {
+        notifyButtonResponse("Muskan clicked 'Next →' to view the fresh-start question.");
         renderStage2();
     }));
 
@@ -239,6 +199,8 @@ function renderStage2() {
  * Stage 3 — Branch A: If "Yes" is clicked -> Celebration + Promises Card + Improvement Feedback Page
  */
 function renderBranchYes() {
+    notifyButtonResponse("Muskan clicked 'Yes' and agreed to start fresh.");
+
     bodyEl.className = 'mood-default min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
     setStageMedia('hugging');
@@ -267,6 +229,8 @@ function renderBranchYes() {
  * Stage 4 — Branch B: First "No" clicked -> Last Chance / Think Again Screen
  */
 function renderBranchFirstNo() {
+    notifyButtonResponse("Muskan clicked 'No' on the fresh-start question.");
+
     stopParticles();
     bodyEl.className = 'mood-somber min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
@@ -292,6 +256,8 @@ function renderBranchFirstNo() {
  * Stage 5 — Branch C: Second "No" clicked -> Final Respectful Goodbye + Optional Closure Box
  */
 function renderBranchGoodbye() {
+    notifyButtonResponse("Muskan clicked 'No, I'm sure' on the last-chance screen.");
+
     bodyEl.className = 'mood-goodbye min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-softCharcoal relative';
 
     setStageMedia('goodbyeWave');
