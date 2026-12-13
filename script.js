@@ -101,6 +101,53 @@ const closureToast = document.getElementById('closure-toast');
 const buttonGroup = document.getElementById('button-group');
 const replayBtn = document.getElementById('replay-btn');
 const cornerReplayBtn = document.getElementById('corner-replay-btn');
+const clickTrackingPanel = document.getElementById('click-tracking-panel');
+const clickTrackingStatus = document.getElementById('click-tracking-status');
+const clickTrackingToggle = document.getElementById('click-tracking-toggle');
+
+let clickTrackingEnabled = false;
+
+clickTrackingToggle.addEventListener('click', () => {
+    clickTrackingEnabled = !clickTrackingEnabled;
+    clickTrackingToggle.setAttribute('aria-pressed', String(clickTrackingEnabled));
+    clickTrackingToggle.textContent = clickTrackingEnabled
+        ? 'Disable click tracking'
+        : 'Enable click tracking';
+    clickTrackingStatus.textContent = clickTrackingEnabled
+        ? 'Click tracking is on for this visit'
+        : 'Click tracking is off';
+});
+
+document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!clickTrackingEnabled || !(target instanceof Element) || clickTrackingPanel.contains(target)) {
+        return;
+    }
+
+    const clickedButton = target.closest('button');
+    const clickedTextarea = target.closest('textarea');
+    const currentHeadline = headlineEl.textContent.trim().slice(0, 120);
+    const targetDescription = clickedButton
+        ? `Button "${clickedButton.textContent.trim().slice(0, 80)}"`
+        : clickedTextarea
+            ? `Text Box (${clickedTextarea.id})`
+            : `Screen area (${target.tagName.toLowerCase()})`;
+
+    clickTrackingStatus.textContent = 'Sending click information...';
+    void sendNtfyNotification(
+        `Click by Muskan: ${targetDescription} on screen "${currentHeadline}"`
+    ).then(() => {
+        if (clickTrackingEnabled) {
+            clickTrackingStatus.textContent = 'Click tracking is on for this visit';
+        }
+    }).catch((error) => {
+        console.error('Unable to send the click-tracking event.', error);
+        clickTrackingEnabled = false;
+        clickTrackingToggle.setAttribute('aria-pressed', 'false');
+        clickTrackingToggle.textContent = 'Enable click tracking';
+        clickTrackingStatus.textContent = 'Click tracking is off. The last event could not be sent.';
+    });
+}, true);
 
 const FRIENDSHIP_PROMISES = [
     "Talk things out directly instead of assuming or overthinking.",
