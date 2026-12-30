@@ -54,6 +54,8 @@ function forwardToNtfy(topicUrl, messageText) {
                 port: target.port || 443,
                 path: target.pathname + target.search,
                 method: 'POST',
+                autoSelectFamily: true,
+                autoSelectFamilyAttemptTimeout: 2500,
                 headers: {
                     'Content-Type': 'text/plain; charset=utf-8',
                     'Content-Length': body.length,
@@ -66,7 +68,7 @@ function forwardToNtfy(topicUrl, messageText) {
             }
         );
 
-        upstreamReq.setTimeout(6000, () => {
+        upstreamReq.setTimeout(8000, () => {
             upstreamReq.destroy(new Error('Upstream ntfy timeout'));
         });
         upstreamReq.on('error', reject);
