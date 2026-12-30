@@ -1,112 +1,394 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+:root {
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+    :root {
+        --ease-spring: linear(
+            0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+            1.017, 1.077, 1.102 22.8%, 1.109, 1.103 26.9%, 1.018 37.2%,
+            0.992 42.3%, 0.985 47.4%, 1.003 63.4%, 1
+        );
+        --ease-bounce: linear(
+            0, 0.214 14.7%, 0.386 23.7%, 0.598 31.9%, 0.999 44.7%, 0.807 52.6%,
+            0.762 56%, 0.747 59.4%, 0.758 62.4%, 0.793 65.6%, 0.999 77.4%,
+            0.961 81.2%, 0.949 84.8%, 0.956 88%, 0.993 95.5%, 1
+        );
+    }
 }
 
 body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    background-color: #eab4b8;
-    overflow: hidden;
-}
-
-.container {
-    text-align: center;
-    position: relative;
-    z-index: 10;
-    padding: 10px;
-    width: 100%;
-    max-width: 600px; /* Constrain max width for desktop */
-    margin: 0 auto;
-}
-
-#gif {
-    max-width: 100%; /* Better scaling for mobile */
-    width: 250px;
-    height: 250px;
-    object-fit: contain;
-    border-radius: 10px;
-    margin-bottom: 20px;
-    background-color: transparent;
-}
-
-h1 {
-    font-size: clamp(1.5rem, 5vw, 2rem); /* Dynamic sizing from mobile to desktop */
-    color: #212121;
-    margin-bottom: 5px;
-    font-weight: 600;
-}
-
-p#subtext {
-    font-size: clamp(0.9rem, 3vw, 1rem); /* Dynamic sizing */
-    color: #444;
-    margin-bottom: 20px;
-    font-weight: 400;
-    word-wrap: break-word; /* Ensure hashtags don't overflow */
-}
-
-.btn-group {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    position: relative;
-    min-height: 50px;
-    margin-top: 20px;
-}
-
-button {
-    padding: 10px 30px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 20px;
-    cursor: pointer;
-    background-color: #fff;
-    color: #333;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s, box-shadow 0.2s, font-size 0.3s ease, padding 0.3s ease;
-    user-select: none;
+    background: linear-gradient(135deg, #fff5f7 0%, #f9d7db 45%, #f4c4c9 100%);
+    background-size: 200% 200%;
+    transition: background 0.9s ease, color 0.4s ease;
+    overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
 }
 
-.fade-in {
-    animation: fadeIn 0.4s ease forwards;
+body.mood-night {
+    background: linear-gradient(135deg, #3b2a4a 0%, #241933 55%, #181124 100%);
+    background-size: 200% 200%;
 }
 
-@keyframes fadeIn {
-    0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+/* Motion Toggle Pill */
+.motion-toggle {
+    background: rgba(255, 255, 255, 0.76);
+    border-color: rgba(251, 113, 133, 0.32);
+    color: #5a4648;
+    box-shadow: 0 4px 12px rgba(130, 72, 78, 0.12);
+}
+
+.motion-toggle:hover {
+    background: rgba(255, 255, 255, 0.95);
+}
+
+body.mood-night .motion-toggle {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #fde68a;
+}
+
+body.mood-night .motion-toggle:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* Glassmorphism Card */
+.glass-card {
+    background: rgba(255, 255, 255, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+        0 10px 0 rgba(225, 29, 72, 0.06),
+        0 20px 44px rgba(155, 85, 95, 0.14);
+    transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+}
+
+body.mood-night .glass-card {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 10px 0 rgba(0, 0, 0, 0.2),
+        0 22px 50px rgba(0, 0, 0, 0.38);
+}
+
+/* Cartoon Sticker Frame for Media Card */
+.media-card {
+    box-shadow:
+        0 9px 0 rgba(244, 63, 94, 0.14),
+        0 18px 34px rgba(155, 85, 95, 0.18);
+    transition: box-shadow 0.6s ease, border-color 0.6s ease;
+}
+
+body.mood-night .media-card {
+    border-color: rgba(253, 224, 71, 0.35);
+    box-shadow:
+        0 9px 0 rgba(192, 132, 252, 0.22),
+        0 20px 38px rgba(0, 0, 0, 0.45);
+}
+
+/* Glossy Cartoon Pill Buttons with Comic Lip + Sheen Sweep */
+.pill-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    box-shadow:
+        0 5px 0 rgba(130, 72, 78, 0.18),
+        0 10px 22px rgba(130, 72, 78, 0.16);
+    transition:
+        transform 0.36s var(--ease-spring),
+        box-shadow 0.24s ease,
+        background-color 0.2s ease;
+}
+
+.pill-btn-accent {
+    box-shadow:
+        0 5px 0 rgba(190, 18, 60, 0.34),
+        0 12px 24px rgba(225, 29, 72, 0.24);
+}
+
+.pill-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+
+.pill-btn:hover::after {
+    left: 140%;
+}
+
+.pill-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow:
+        0 7px 0 rgba(130, 72, 78, 0.2),
+        0 15px 28px rgba(130, 72, 78, 0.24);
+}
+
+.pill-btn-accent:hover {
+    box-shadow:
+        0 7px 0 rgba(190, 18, 60, 0.38),
+        0 15px 28px rgba(225, 29, 72, 0.3);
+}
+
+.pill-btn:active {
+    transform: translateY(3px) scaleX(1.04) scaleY(0.94);
+    box-shadow:
+        0 2px 0 rgba(130, 72, 78, 0.16),
+        0 4px 10px rgba(130, 72, 78, 0.14);
+}
+
+.pill-btn:hover .toon-emoji {
+    transform: scale(1.2) rotate(-8deg);
+}
+
+/* Inline Cartoon SVG Emoji Wrapper */
+.toon-emoji {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: -0.18em;
+    flex-shrink: 0;
+    transition: transform 0.3s var(--ease-spring);
+}
+
+.toon-emoji svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.toon-emoji-sm {
+    width: 1.15em;
+    height: 1.15em;
+}
+
+.toon-emoji-md {
+    width: 1.32em;
+    height: 1.32em;
+}
+
+.toon-emoji-lg {
+    width: 1.48em;
+    height: 1.48em;
+}
+
+/* Floating Corner Stickers around Media Card */
+.sticker-charm {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    padding: 0.35rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid #231f20;
+    box-shadow: 0 4px 0 rgba(35, 31, 32, 0.16);
+}
+
+body.mood-night .sticker-charm {
+    background: rgba(45, 31, 66, 0.95);
+    border-color: #fde68a;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.sticker-tl { top: -0.75rem; left: -0.85rem; }
+.sticker-tr { top: -0.75rem; right: -0.85rem; }
+.sticker-bl { bottom: -0.65rem; left: -0.95rem; }
+.sticker-br { bottom: -0.65rem; right: -0.95rem; }
+
+/* Progress Dots */
+.progress-dot {
+    transition: width 0.45s var(--ease-spring), background-color 0.35s ease, transform 0.35s var(--ease-spring);
+}
+
+#fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+}
+
+/* =====================================================
+   Keyframes (Compositor-Friendly Transforms & Opacity)
+   ===================================================== */
+
+@keyframes gradientDrift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes cartoonFloat {
+    0%, 100% { transform: translateY(0px) scale(1.01, 0.99) rotate(-0.8deg); }
+    25% { transform: translateY(-6px) scale(0.99, 1.02) rotate(0.6deg); }
+    50% { transform: translateY(-10px) scale(1, 1.01) rotate(1.3deg); }
+    75% { transform: translateY(-4px) scale(1.01, 0.99) rotate(-0.3deg); }
+}
+
+@keyframes auraPulse {
+    0%, 100% { transform: scale(1); opacity: 0.46; }
+    50% { transform: scale(1.14); opacity: 0.75; }
+}
+
+@keyframes stagePopEnter {
+    0% { opacity: 0; transform: translateY(20px) scale(0.91, 1.05); }
+    55% { opacity: 1; transform: translateY(-4px) scale(1.03, 0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes mediaPopEnter {
+    0% { transform: scale(0.84, 1.12); }
+    50% { transform: scale(1.06, 0.95); }
+    100% { transform: scale(1, 1); }
+}
+
+@keyframes toonItemPop {
+    0% { opacity: 0; transform: translateY(14px) scale(0.94); }
+    65% { opacity: 1; }
     100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-button:hover {
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+@keyframes stickerPopIn {
+    0% { opacity: 0; transform: scale(0) rotate(-18deg); }
+    65% { opacity: 1; }
+    100% { opacity: 1; transform: scale(1) rotate(var(--sticker-rot, 0deg)); }
 }
 
-button:active {
-    transform: scale(0.95);
+@keyframes stickerBob {
+    0%, 100% { transform: translateY(0px) rotate(var(--sticker-rot, 0deg)) scale(1); }
+    50% { transform: translateY(-6px) rotate(calc(var(--sticker-rot, 0deg) + 6deg)) scale(1.07); }
 }
 
-#no-btn {
-    position: relative;
-    z-index: 100;
+@keyframes toonMonkeyBob {
+    0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+    45% { transform: translateY(-2.5px) rotate(5deg) scale(1.06, 0.96); }
+    70% { transform: translateY(0.5px) rotate(-2deg) scale(0.97, 1.04); }
 }
 
-/* Base adjustment for mobile devices */
-@media (max-width: 480px) {
-    .btn-group {
-        gap: 15px; /* Tighter gap on small screens */
+@keyframes toonBlink {
+    0%, 88%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.12); }
+}
+
+@keyframes toonHeartbeat {
+    0%, 100% { transform: scale(1); }
+    18% { transform: scale(1.22, 0.92); }
+    32% { transform: scale(0.95, 1.12); }
+    46% { transform: scale(1.14, 0.98); }
+    65% { transform: scale(1); }
+}
+
+@keyframes toonPleadWobble {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-6deg) scale(1.04, 0.97); }
+    50% { transform: rotate(4deg) scale(0.97, 1.04); }
+    75% { transform: rotate(-4deg) scale(1.02, 0.99); }
+}
+
+@keyframes toonSparklePop {
+    0%, 100% { transform: scale(0.9) rotate(-6deg); }
+    50% { transform: scale(1.16) rotate(10deg); }
+}
+
+@keyframes toonClink {
+    0%, 100% { transform: rotate(-8deg); }
+    40% { transform: rotate(6deg) scale(1.05); }
+    60% { transform: rotate(-2deg); }
+}
+
+@keyframes toonScribble {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    30% { transform: translate(2px, -2px) rotate(-8deg); }
+    60% { transform: translate(-1px, 1px) rotate(6deg); }
+}
+
+@keyframes toonHandshake {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    35% { transform: translateY(-2.5px) rotate(-5deg) scale(1.06); }
+    70% { transform: translateY(1px) rotate(4deg) scale(0.97); }
+}
+
+@keyframes toonErrorWobble {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px) rotate(-1deg); }
+    40% { transform: translateX(7px) rotate(1deg); }
+    60% { transform: translateX(-5px) rotate(-0.6deg); }
+    80% { transform: translateX(4px) rotate(0.4deg); }
+}
+
+/* Reduced-Motion Opt-In Animations (Keep final states visible when reduced motion is active) */
+@media (prefers-reduced-motion: no-preference) {
+    body {
+        animation: gradientDrift 12s ease infinite;
     }
-    button {
-        padding: 8px 20px; /* Slightly smaller padding */
-        font-size: 1rem;
+
+    body.mood-night {
+        animation: gradientDrift 14s ease infinite;
     }
-    #gif {
-        width: 200px;
-        height: 200px;
+
+    .animate-float {
+        animation: cartoonFloat 3.6s ease-in-out infinite;
     }
+
+    .animate-aura {
+        animation: auraPulse 3.4s ease-in-out infinite;
+    }
+
+    .stage-enter {
+        animation: stagePopEnter 0.56s var(--ease-spring) forwards;
+    }
+
+    .media-pop {
+        animation: mediaPopEnter 0.52s var(--ease-spring);
+    }
+
+    .stagger-list > .stagger-item {
+        --stagger-time: 0.09s;
+        animation: toonItemPop 0.54s var(--ease-spring) both;
+        animation-delay: calc(var(--sibling-index, 1) * var(--stagger-time));
+    }
+
+    @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+        .stagger-list > .stagger-item {
+            animation-delay: calc(sibling-index() * var(--stagger-time));
+        }
+    }
+
+    .sticker-charm {
+        animation:
+            stickerPopIn 0.55s var(--ease-bounce) var(--sticker-delay, 0s) backwards,
+            stickerBob var(--sticker-bob, 3.2s) ease-in-out calc(var(--sticker-delay, 0s) + 0.55s) infinite;
+    }
+
+    .toon-monkey { animation: toonMonkeyBob 2.6s ease-in-out infinite; transform-origin: 50% 60%; }
+    .toon-eye-blink { animation: toonBlink 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .toon-heart { animation: toonHeartbeat 1.8s ease-in-out infinite; transform-origin: center; }
+    .toon-plead { animation: toonPleadWobble 2.4s ease-in-out infinite; transform-origin: center; }
+    .toon-sparkle { animation: toonSparklePop 2.1s ease-in-out infinite; transform-origin: center; }
+    .toon-clink { animation: toonClink 2s ease-in-out infinite; transform-origin: 50% 80%; }
+    .toon-scribble { animation: toonScribble 1.9s ease-in-out infinite; transform-origin: center; }
+    .toon-handshake { animation: toonHandshake 2.2s ease-in-out infinite; transform-origin: center; }
+    .toon-wave { animation: toonClink 1.7s ease-in-out infinite; transform-box: fill-box; transform-origin: 70% 80%; }
+    .toon-error-shake { animation: toonErrorWobble 0.42s ease-in-out; }
+}
+
+/* Explicit User Pause Control (WCAG 2.2.2) */
+body.motion-paused,
+body.motion-paused * {
+    animation-play-state: paused !important;
 }
